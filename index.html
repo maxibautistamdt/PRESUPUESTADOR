@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presupuestador Express v2.2 - Simple Technology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --danger: #ef4444;
+            --success: #10b981;
+            --border-color: #334155;
+            --whatsapp-color: #25d366;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-primary); 
+            color: var(--text-main); 
+            padding: 10px; 
+            display: flex; 
+            justify-content: center; 
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 900px; 
+            background-color: var(--bg-secondary); 
+            border-radius: 12px; 
+            padding: 15px; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); 
+            margin: 5px auto;
+        }
+
+        header { 
+            text-align: center; 
+            margin-bottom: 20px; 
+            border-bottom: 1px solid var(--border-color); 
+            padding-bottom: 15px; 
+        }
+        header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+        header p { color: var(--text-muted); font-size: 0.85rem; margin-top: 5px; }
+
+        h2 { 
+            font-size: 1.05rem; 
+            font-weight: 600; 
+            margin-bottom: 15px; 
+            color: var(--accent); 
+            text-transform: uppercase; 
+            letter-spacing: 0.05em; 
+        }
+
+        .section { 
+            background-color: rgba(255, 255, 255, 0.02); 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            padding: 15px; 
+            margin-bottom: 20px; 
+        }
+
+        /* DISEÑO RESPONSIVE AUTOMÁTICO (Mobile-First) */
+        .grid-2, .grid-3 { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 15px; 
+        }
+
+        .grid-modules { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 12px; 
+        }
+
+        .form-group { 
+            display: flex; 
+            flex-direction: column; 
+        }
+
+        label { 
+            font-size: 0.85rem; 
+            font-weight: 500; 
+            margin-bottom: 6px; 
+            color: var(--text-muted); 
+        }
+
+        input, select, textarea { 
+            background-color: var(--bg-primary); 
+            border: 1px solid var(--border-color); 
+            color: var(--text-main); 
+            padding: 12px 14px; /* Más cómodo para pantallas táctiles */
+            border-radius: 6px; 
+            font-size: 0.95rem; 
+            outline: none; 
+            transition: border-color 0.2s; 
+            width: 100%;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+        
+        /* Lista de módulos dinámicos */
+        .modules-list { 
+            margin-top: 15px; 
+            background: rgba(0, 0, 0, 0.2); 
+            border-radius: 6px; 
+            border: 1px solid var(--border-color); 
+            overflow: hidden; 
+        }
+        .module-item { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px;
+            padding: 12px 15px; 
+            border-bottom: 1px solid var(--border-color); 
+            font-size: 0.95rem; 
+        }
+        .module-item:last-child { border-bottom: none; }
+        .module-item-content { display: flex; justify-content: space-between; width: 100%; align-items: center; }
+        .module-item .mod-name { font-weight: 500; word-break: break-word; }
+        .module-item .mod-price { color: var(--success); font-weight: 600; }
+        .btn-remove { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.85rem; font-weight: 500; padding: 4px 0; }
+
+        /* Opciones de Radio / Checkboxes cómodas */
+        .options-group { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            margin-top: 5px; 
+        }
+        .option-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            cursor: pointer; 
+            font-size: 0.95rem; 
+            background: rgba(255,255,255,0.02);
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .option-item input { cursor: pointer; width: 20px; height: 20px; }
+
+        /* Caja de Finanzas */
+        .financial-box { background-color: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); }
+        .readonly-display { font-size: 1.25rem; font-weight: 700; color: var(--text-main); padding: 5px 0; }
+        .sub-display { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+        
+        /* Botonera de Acciones */
+        .actions { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            margin-top: 20px; 
+        }
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            border: none; 
+            border-radius: 6px; 
+            font-size: 0.95rem; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: background-color 0.2s; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-primary { background-color: var(--accent); color: white; }
+        .btn-primary:hover { background-color: var(--accent-hover); }
+        .btn-secondary { background-color: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-add { background-color: var(--success); color: white; margin-top: 5px; }
+        
+        .btn-whatsapp-empresa { background-color: transparent; border: 1px solid var(--whatsapp-color); color: var(--whatsapp-color); }
+        .btn-whatsapp-cliente { background-color: var(--whatsapp-color); color: #000; }
+        
+        /* Avisos legales y estructurales */
+        .visado-notice { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; border-left: 3px solid var(--accent); padding-left: 10px; margin-top: 15px; text-align: justify; }
+        .alert-notice { background-color: rgba(239, 68, 68, 0.12); border: 1px dashed var(--danger); color: #fca5a5; font-size: 0.8rem; padding: 12px; border-radius: 6px; margin-top: 15px; line-height: 1.4; text-align: justify; }
+        
+        .input-prefix { position: relative; display: flex; align-items: center; width: 100%; }
+        .input-prefix input { padding-right: 50px; }
+        .input-prefix::after { content: "mil"; position: absolute; right: 14px; color: var(--text-muted); font-size: 0.85rem; pointer-events: none; }
+
+        /* MEDIA QUERIES PARA PANTALLAS GRANDES (PC / TABLET) */
+        @media (min-width: 640px) {
+            body { padding: 25px; }
+            .container { padding: 30px; }
+            header h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.15rem; }
+            .grid-2 { grid-template-columns: 1fr 1fr; }
+            .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+            .grid-modules { grid-template-columns: 2fr 1.2fr auto; align-items: flex-end; }
+            .btn-add { margin-top: 0; padding: 12px 20px; }
+            .options-group { flex-direction: row; flex-wrap: wrap; gap: 20px; }
+            .option-item { background: transparent; padding: 0; border: none; }
+            .module-item { flex-direction: row; justify-content: space-between; }
+            .actions { flex-direction: row; }
+            .btn-secondary { width: auto; flex: 1; }
+            .btn-whatsapp-empresa, .btn-whatsapp-cliente { flex: 1.5; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>PRESUPUESTADOR INTEGRAL</h1>
+        <p>Simple Technology - Control y Configuración Móvil</p>
+    </header>
+
+    <!-- SECCIÓN: CARTERA DE CLIENTES -->
+    <div class="section">
+        <h2>Cartera de Clientes</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="select-cliente">Seleccionar Cliente Existente</label>
+                <select id="select-cliente" onchange="cargarClienteSeleccionado()">
+                    <option value="">-- Seleccionar de la Lista --</option>
+                </select>
+            </div>
+            <div class="form-group" style="justify-content: flex-end;">
+                <button type="button" class="btn-secondary" onclick="guardarClienteActual()">Guardar en Cartera</button>
+            </div>
+        </div>
+    </div>
+
+    <form id="form-presupuesto">
+        <!-- SECCIÓN: DATOS DEL CLIENTE -->
+        <div class="section">
+            <h2>Datos del Cliente</h2>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="cliente-nombre">Nombre / Razón Social</label>
+                    <input type="text" id="cliente-nombre" placeholder="Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label for="cliente-cuit">CUIT / CUIL / DNI</label>
+                    <input type="text" id="cliente-cuit" placeholder="20-XXXXXXXX-X">
+                </div>
+                <div class="form-group">
+                    <label for="cliente-domicilio">Domicilio / Localidad</label>
+                    <input type="text" id="cliente-domicilio" placeholder="Ciudad / Localidad">
+                </div>
+                <div class="form-group">
+                    <label for="cliente-telefono">Teléfono / WhatsApp</label>
+                    <input type="text" id="cliente-telefono" placeholder="Ej: 1155667788">
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN: CONFIGURACIÓN DE MÓDULOS -->
+        <div class="section">
+            <h2>Módulos (Unidades de Mil)</h2>
+            <div class="grid-modules">
+                <div class="form-group">
+                    <label for="mod-input-nombre">Descripción del Componente</label>
+                    <input type="text" id="mod-input-nombre" placeholder="Ej: Control de Stock">
+                </div>
+                <div class="form-group">
+                    <label for="mod-input-precio">Valor (en Miles)</label>
+                    <div class="input-prefix">
+                        <input type="number" id="mod-input-precio" placeholder="Ej: 150">
+                    </div>
+                </div>
+                <button type="button" class="btn-add" onclick="agregarModuloALista()">Añadir Bloque</button>
+            </div>
+
+            <div class="modules-list" id="contenedor-modulos-lista" style="display: none;">
+                <!-- Inyección dinámica -->
+            </div>
+        </div>
+
+        <!-- SECCIÓN: TIPO GENERAL Y TIEMPOS -->
+        <div class="section">
+            <h2>Detalle General de Entrega</h2>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Tipo de Servicio Predominante</label>
+                <div class="options-group">
+                    <label class="option-item"><input type="radio" name="tipo-servicio" id="srv-software" value="Módulo de Software Customizado" checked> Software Customizado</label>
+                    <label class="option-item"><input type="radio" name="tipo-servicio" id="srv-web" value="Página/Landing Web"> Página Web</label>
+                    <label class="option-item"><input type="radio" name="tipo-servicio" id="srv-video" value="Producción Audiovisual Emocional"> Audiovisual</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Complejidad Técnica (Plazo Obligatorio)</label>
+                <div class="options-group" style="margin-bottom: 12px;">
+                    <label class="option-item"><input type="radio" name="complejidad" id="cpl-baja" value="baja" checked onchange="calcularTiempoEntrega()"> Baja (1 semana)</label>
+                    <label class="option-item"><input type="radio" name="complejidad" id="cpl-media" value="media" onchange="calcularTiempoEntrega()"> Media (2 semanas)</label>
+                    <label class="option-item"><input type="radio" name="complejidad" id="cpl-alta" value="alta" onchange="calcularTiempoEntrega()"> Alta (3 semanas)</label>
+                </div>
+                <input type="text" id="display-entrega" style="background: rgba(0,0,0,0.15); font-weight: 600; text-align: center; color: #60a5fa;" readonly>
+            </div>
+        </div>
+
+        <!-- SECCIÓN: CONDICIONES COMERCIALES -->
+        <div class="section financial-box">
+            <h2>Condiciones Comerciales (ARS)</h2>
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>Presupuesto Final Acumulado</label>
+                    <div id="display-total" class="readonly-display" style="color: #38bdf8;">ARS $ 0,00</div>
+                </div>
+                <div class="form-group">
+                    <label for="select-cuotas-adelanto">Financiación Adelanto (25%)</label>
+                    <select id="select-cuotas-adelanto" onchange="actualizarValoresFinancieros()">
+                        <option value="1">1 Pago (Efectivo/Transf.)</option>
+                        <option value="2">Hasta 2 Cuotas s/interés</option>
+                        <option value="3">Hasta 3 Cuotas s/interés</option>
+                        <option value="4">Hasta 4 Cuotas (Máximo)</option>
+                    </select>
+                    <div id="display-adelanto" class="readonly-display" style="font-size: 1.1rem; color: #fbbf24;">ARS $ 0,00</div>
+                    <div id="display-cuotas-detalle" class="sub-display"></div>
+                </div>
+                <div class="form-group">
+                    <label>Saldo Contra Entrega (75%)</label>
+                    <div id="display-saldo" class="readonly-display">ARS $ 0,00</div>
+                </div>
+            </div>
+
+            <div class="alert-notice">
+                🚨 *REGLA GENERAL:* El plazo comprometido de entrega técnica comenzará a correr de forma efectiva **únicamente a partir del día hábil posterior a haber saldado la totalidad del adelanto (25%)**. En caso de financiaciones, el desarrollo no iniciará hasta la acreditación de la última cuota estipulada del adelanto.
+            </div>
+
+            <div class="visado-notice">
+                <strong>Cláusula de Visado:</strong> El desarrollador generará el módulo y se lo exhibirá al cliente por intermedio del vendedor. Este es el momento exclusivo para realizar modificaciones. Una vez otorgado el visado, cualquier cambio estructural posterior tendrá un costo extra. El saldo del 75% debe ser liquidado de manera obligatoria previo a la entrega final.
+            </div>
+        </div>
+    </form>
+
+    <!-- ACCIONES -->
+    <div class="actions">
+        <button type="button" class="btn-secondary" onclick="limpiarFormulario()">Limpiar Todo</button>
+        <button type="button" class="btn-whatsapp-empresa" onclick="enviarPorWhatsApp('empresa')">Copia a Simple Tech 🏢</button>
+        <button type="button" class="btn-whatsapp-cliente" onclick="enviarPorWhatsApp('cliente')">Enviar al Cliente 💬</button>
+    </div>
+</div>
+
+<script>
+    let modulosCargados = [];
+    let carteraClientes = JSON.parse(localStorage.getItem('cartera_clientes')) || [];
+
+    window.onload = function() {
+        actualizarSelectClientes();
+        calcularTiempoEntrega();
+        actualizarValoresFinancieros();
+    };
+
+    function agregarModuloALista() {
+        const nombreInput = document.getElementById('mod-input-nombre');
+        const precioInput = document.getElementById('mod-input-precio');
+        const nombre = nombreInput.value.trim();
+        const valorEnMiles = parseFloat(precioInput.value) || 0;
+
+        if (!nombre || valorEnMiles <= 0) {
+            alert("Por favor introduce una descripción válida y el valor.");
+            return;
+        }
+
+        const nuevoModulo = {
+            id: Date.now().toString(),
+            nombre: nombre,
+            precio: valorEnMiles * 1000
+        };
+
+        modulosCargados.push(nuevoModulo);
+        nombreInput.value = '';
+        precioInput.value = '';
+
+        renderizarListaModulos();
+        actualizarValoresFinancieros();
+    }
+
+    function eliminarModuloDeLista(id) {
+        modulosCargados = modulosCargados.filter(m => m.id !== id);
+        renderizarListaModulos();
+        actualizarValoresFinancieros();
+    }
+
+    function renderizarListaModulos() {
+        const contenedor = document.getElementById('contenedor-modulos-lista');
+        if(modulosCargados.length === 0) {
+            contenedor.style.display = "none";
+            return;
+        }
+        contenedor.style.display = "block";
+        contenedor.innerHTML = "";
+
+        modulosCargados.forEach(m => {
+            const item = document.createElement('div');
+            item.className = 'module-item';
+            item.innerHTML = `
+                <div class="module-item-content">
+                    <span class="mod-name">• ${m.nombre}</span>
+                    <span class="mod-price">ARS $${m.precio.toLocaleString('es-AR')}</span>
+                </div>
+                <button type="button" class="btn-remove" onclick="eliminarModuloDeLista('${m.id}')">[Eliminar Componente]</button>
+            `;
+            contenedor.appendChild(item);
+        });
+    }
+
+    function actualizarValoresFinancieros() {
+        const totalGeneral = modulosCargados.reduce((sum, m) => sum + m.precio, 0);
+        const adelanto = totalGeneral * 0.25;
+        const saldo = totalGeneral * 0.75;
+        const cuotasElegidas = parseInt(document.getElementById('select-cuotas-adelanto').value) || 1;
+
+        document.getElementById('display-total').innerText = `ARS $ ${totalGeneral.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`;
+        document.getElementById('display-adelanto').innerText = `Total: ARS $ ${adelanto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`;
+        document.getElementById('display-saldo').innerText = `ARS $ ${saldo.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`;
+
+        const displayDetalleCuotas = document.getElementById('display-cuotas-detalle');
+        if (cuotasElegidas > 1 && totalGeneral > 0) {
+            const valorCuota = adelanto / cuotasElegidas;
+            displayDetalleCuotas.innerText = `👉 ${cuotasElegidas} cuotas de: ARS $ ${valorCuota.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`;
+        } else {
+            displayDetalleCuotas.innerText = "";
+        }
+    }
+
+    function calcularTiempoEntrega() {
+        let t = "";
+        if (document.getElementById('cpl-baja').checked) t = "Plazo: 1 Semana";
+        if (document.getElementById('cpl-media').checked) t = "Plazo: 2 Semanas";
+        if (document.getElementById('cpl-alta').checked) t = "Plazo: 3 Semanas";
+        document.getElementById('display-entrega').value = t;
+    }
+
+    function guardarClienteActual() {
+        const nombre = document.getElementById('cliente-nombre').value.trim();
+        const cuit = document.getElementById('cliente-cuit').value.trim();
+        const domicilio = document.getElementById('cliente-domicilio').value.trim();
+        const telefono = document.getElementById('cliente-telefono').value.trim();
+
+        if (!nombre) { alert("Introduce el nombre del cliente."); return; }
+
+        const nuevoCliente = { nombre, cuit, domicilio, telefono };
+        carteraClientes = carteraClientes.filter(c => c.nombre.toLowerCase() !== nombre.toLowerCase());
+        carteraClientes.push(nuevoCliente);
+        
+        localStorage.setItem('cartera_clientes', JSON.stringify(carteraClientes));
+        actualizarSelectClientes();
+        alert("Cliente guardado.");
+    }
+
+    function actualizarSelectClientes() {
+        const select = document.getElementById('select-cliente');
+        select.innerHTML = '<option value="">-- Seleccionar de la Lista --</option>';
+        carteraClientes.forEach((cliente, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.text = cliente.nombre;
+            select.appendChild(option);
+        });
+    }
+
+    function cargarClienteSeleccionado() {
+        const index = document.getElementById('select-cliente').value;
+        if (index !== "") {
+            const cliente = carteraClientes[index];
+            document.getElementById('cliente-nombre').value = cliente.nombre;
+            document.getElementById('cliente-cuit').value = cliente.cuit;
+            document.getElementById('cliente-domicilio').value = cliente.domicilio;
+            document.getElementById('cliente-telefono').value = cliente.telefono;
+        }
+    }
+
+    function limpiarFormulario() {
+        document.getElementById('form-presupuesto').reset();
+        document.getElementById('select-cliente').value = "";
+        document.getElementById('select-cuotas-adelanto').value = "1";
+        modulosCargados = [];
+        renderizarListaModulos();
+        actualizarValoresFinancieros();
+        calcularTiempoEntrega();
+    }
+
+    function enviarPorWhatsApp(destino) {
+        const nombre = document.getElementById('cliente-nombre').value.trim() || "No especificado";
+        const cuit = document.getElementById('cliente-cuit').value.trim() || "No especificado";
+        const domicilio = document.getElementById('cliente-domicilio').value.trim() || "No especificado";
+        const telCliente = document.getElementById('cliente-telefono').value.trim();
+        
+        if (modulosCargados.length === 0) {
+            alert("Agrega al menos un módulo.");
+            return;
+        }
+
+        let tipoSrv = "";
+        if(document.getElementById('srv-software').checked) tipoSrv = "Módulo de Software Customizado";
+        if(document.getElementById('srv-web').checked) tipoSrv = "Página/Landing Web";
+        if(document.getElementById('srv-video').checked) tipoSrv = "Producción Audiovisual Emocional";
+
+        const entrega = document.getElementById('display-entrega').value || "No estimada.";
+        const totalGeneral = modulosCargados.reduce((sum, m) => sum + m.precio, 0);
+        const adelanto = totalGeneral * 0.25;
+        const saldo = totalGeneral * 0.75;
+        const cuotasElegidas = parseInt(document.getElementById('select-cuotas-adelanto').value) || 1;
+
+        let desgloseModulos = "";
+        modulosCargados.forEach(m => {
+            desgloseModulos += `• ${m.nombre} (ARS $${m.precio.toLocaleString('es-AR')})\n`;
+        });
+
+        let detalleAdelantoMensaje = `ARS $${adelanto.toLocaleString('es-AR')}`;
+        if (cuotasElegidas > 1) {
+            const valorCuota = adelanto / cuotasElegidas;
+            detalleAdelantoMensaje += ` (Financiado en ${cuotasElegidas} cuotas de ARS $${valorCuota.toLocaleString('es-AR')} sin interés)`;
+        } else {
+            detalleAdelantoMensaje += ` (1 pago efectivo/transferencia)`;
+        }
+
+        let encabezado = destino === 'empresa' ? `📢 *NOTIFICACIÓN DE VENTA - SIMPLE TECHNOLOGY*\n` : `*PRESUPUESTO DE SERVICIO - SIMPLE TECHNOLOGY*\n`;
+        
+        const mensaje = encabezado + `\n` +
+                        `👤 *DATOS DEL CLIENTE*\n` +
+                        `• *Nombre:* ${nombre}\n` +
+                        `• *CUIT/DNI:* ${cuit}\n` +
+                        `• *Domicilio:* ${domicilio}\n` +
+                        `• *Contacto:* ${telCliente || "No especificado"}\n\n` +
+                        `🛠️ *MÓDULOS CONTRATADOS*\n` +
+                        `${desgloseModulos}\n` +
+                        `• *Tipo General:* ${tipoSrv}\n` +
+                        `• *Plazo de Entrega:* ${entrega}\n\n` +
+                        `💰 *CONDICIONES COMERCIALES*\n` +
+                        `• *Presupuesto Total:* ARS $${totalGeneral.toLocaleString('es-AR')}\n` +
+                        `• *Adelanto (25%):* ${detalleAdelantoMensaje}\n` +
+                        `• *Saldo Contra Entrega (75% post-visado):* ARS $${saldo.toLocaleString('es-AR')}\n\n` +
+                        `🚫 *CONDICIÓN DE INICIO:* Los plazos técnicos de desarrollo comenzarán a regir de manera obligatoria únicamente al haberse completado la acreditación del 100% del monto asignado al adelanto.\n\n` +
+                        `⚠️ *Cláusula de Visado:* El desarrollador exhibirá los módulos o avances por intermedio del vendedor. Este es el único momento para requerir cambios de diseño o lógica. Posterior a este visado de conformidad, todo cambio estructural tendrá costos de evaluación adicionales de forma independiente.`;
+
+        let numeroDestino = "";
+
+        if (destino === 'cliente') {
+            if (!telCliente) {
+                alert("Ingresa el WhatsApp en la ficha del cliente.");
+                return;
+            }
+            numeroDestino = telCliente.replace(/\D/g, '');
+            if (!numeroDestino.startsWith('54')) {
+                numeroDestino = '54' + numeroDestino;
+            }
+        } else if (destino === 'empresa') {
+            numeroDestino = "5491122232433"; 
+        }
+
+        window.open(`https://api.whatsapp.com/send?phone=${numeroDestino}&text=${encodeURIComponent(mensaje)}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
